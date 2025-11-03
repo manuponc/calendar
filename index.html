@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Calendrier des Congés de l'Équipe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .day {
+            border: 1px solid #e0e0e0;
+            aspect-ratio: 1;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .day-number {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            font-size: 0.6rem;
+            z-index: 10;
+        }
+        .member-selector {
+            cursor: pointer;
+            padding: 5px;
+            margin: 5px;
+            border: 2px solid transparent;
+        }
+        .member-selector.active {
+            border: 2px solid black;
+        }
+        .member-color {
+            width: 50%;
+            height: 50%;
+        }
+        .member-1 { background-color: #FF6B6B; }
+        .member-2 { background-color: #4ECDC4; }
+        .member-3 { background-color: #45B7D1; }
+        .member-4 { background-color: #FFA07A; }
+        .member-5 { background-color: #98D8C8; }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="container mx-auto">
+        <h1 class="text-2xl font-bold mb-4">Calendrier Annuel des Congés</h1>
+        
+        <div class="mb-4">
+            <div id="memberSelectors" class="flex gap-2">
+                <div class="member-selector member-1" data-member="1">Manu</div>
+                <div class="member-selector member-2" data-member="2">Sylvie</div>
+                <div class="member-selector member-3" data-member="3">Bernard</div>
+                <div class="member-selector member-4" data-member="4">Ramon</div>
+                <div class="member-selector member-5" data-member="5">Arnaud</div>
+            </div>
+        </div>
+
+        <div id="calendar" class="grid grid-cols-12 gap-2">
+            <!-- Calendar will be generated dynamically by JavaScript -->
+        </div>
+
+        <div class="mt-4 text-sm text-gray-600">
+           </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const calendar = document.getElementById('calendar');
+            const memberSelectors = document.getElementById('memberSelectors');
+            const currentYear = new Date().getFullYear();
+            let currentMember = null;
+
+            // Member selection logic
+            memberSelectors.addEventListener('click', (e) => {
+                const selector = e.target.closest('.member-selector');
+                if (selector) {
+                    // Remove active class from all selectors
+                    document.querySelectorAll('.member-selector').forEach(sel => {
+                        sel.classList.remove('active');
+                    });
+                    
+                    // Add active class to selected member
+                    selector.classList.add('active');
+                    currentMember = selector.dataset.member;
+                }
+            });
+
+            // Generate months
+            const months = [
+                'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 
+                'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+            ];
+
+            months.forEach((monthName, monthIndex) => {
+                const monthContainer = document.createElement('div');
+                monthContainer.classList.add('col-span-3', 'p-2', 'bg-white', 'rounded', 'shadow');
+
+                const monthTitle = document.createElement('h3');
+                monthTitle.textContent = monthName;
+                monthTitle.classList.add('text-center', 'font-bold', 'mb-2');
+                monthContainer.appendChild(monthTitle);
+
+                const daysContainer = document.createElement('div');
+                daysContainer.classList.add('grid', 'grid-cols-7', 'gap-1');
+
+                // Week day headers
+                const weekdays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+                weekdays.forEach(day => {
+                    const dayHeader = document.createElement('div');
+                    dayHeader.textContent = day;
+                    dayHeader.classList.add('text-center', 'text-xs', 'font-bold', 'text-gray-500');
+                    daysContainer.appendChild(dayHeader);
+                });
+
+                // Calculate days in month and first day
+                const daysInMonth = new Date(currentYear, monthIndex + 1, 0).getDate();
+                const firstDay = new Date(currentYear, monthIndex, 1).getDay();
+                const adjustedFirstDay = (firstDay + 6) % 7;
+
+                // Add empty cells before first day
+                for (let i = 0; i < adjustedFirstDay; i++) {
+                    const emptyCell = document.createElement('div');
+                    daysContainer.appendChild(emptyCell);
+                }
+
+                // Create day cells
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayCell = document.createElement('div');
+                    dayCell.classList.add('day', 'relative');
+                    
+                    const dayNumber = document.createElement('span');
+                    dayNumber.textContent = day;
+                    dayNumber.classList.add('day-number');
+                    dayCell.appendChild(dayNumber);
+
+                    dayCell.addEventListener('click', () => {
+                        if (!currentMember) {
+                            alert('Veuillez sélectionner un membre avant de marquer un congé');
+                            return;
+                        }
+
+                        const memberClass = `member-${currentMember}`;
+                        const memberColor = document.createElement('div');
+                        memberColor.classList.add('member-color', memberClass);
+
+                        // Check if the member has already marked this day
+                        const existingMemberColor = Array.from(dayCell.children)
+                            .find(child => child.classList.contains('member-color') && 
+                                   child.classList.contains(memberClass));
+
+                        if (existingMemberColor) {
+                            // Remove the member's color if already present
+                            dayCell.removeChild(existingMemberColor);
+                        } else {
+                            // Add the new member color
+                            dayCell.appendChild(memberColor);
+                        }
+                    });
+
+                    daysContainer.appendChild(dayCell);
+                }
+
+                monthContainer.appendChild(daysContainer);
+                calendar.appendChild(monthContainer);
+            });
+        });
+    </script>
+</body>
+</html>
